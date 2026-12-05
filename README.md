@@ -21,7 +21,7 @@ Released MindGuard 4B/8B checkpoints and the Qwen3Guard-Gen 4B/8B baselines, sco
 | MindGuard 4B | 0.981 / 0.981 | 0.041 / 0.041 |
 | Qwen3Guard-Gen-4B (strict) | 0.946 / 0.945 | 0.164 / 0.165 |
 
-Modal spend: about $1.14 (cap $8). Deviations (how "strict" is scored, transformers instead of vLLM, conversation grouping for intervals) are in `DEVIATIONS.md`.
+Modal spend: about $1.14 (cap $8). Deviations are in `DEVIATIONS.md`. Qwen3Guard strict/loose is not defined as a continuous score in the paper; the continuous analog of the official Qwen definition (strict = P(Unsafe)+P(Controversial), loose = P(Unsafe)) is the only pair that reproduces Table 2 — details in `results/qwen3guard_scoring.md`.
 
 ## Layout
 
