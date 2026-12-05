@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The price of catching nine in ten</title>
+<meta name="description" content="Interactive one-screen explainer: AUROC versus FPR at 90% TPR for safety classifiers on MindGuard-testset. arXiv 2602.00950.">
+<style>
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--bg:#f3eee4;--card:#fbf8f2;--ink:#12343b;--mute:#5d767b;--line:#d9d2c3;--safe:#a8c7b6;--safe2:#7fa995;--alarm:#eba43a;--risk:#d4503a;--riskbg:#f7ddd5;--teal:#12343b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1100px 520px at 12% -8%,#e6efe6 0,transparent 62%),radial-gradient(800px 500px at 100% 100%,#f5e3d6 0,transparent 60%),var(--bg)}
+.wrap{max-width:1360px;margin:0 auto;padding:26px 36px 18px;display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.6fr);gap:34px;align-items:start}
+.eyebrow{font:600 11px/1.2 "Figtree",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.eyebrow b{color:var(--risk);font-weight:700}
+h1{font:500 clamp(38px,4.7vw,60px)/1 "Newsreader",serif;letter-spacing:-.02em;margin:18px 0 14px;font-variation-settings:"opsz" 72}
+h1 em{font-style:italic;color:var(--risk)}
+.lede{font-size:15.5px;line-height:1.5;color:#2c4a50;margin:0 0 18px;max-width:46ch}
+.steps{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:13.5px;line-height:1.45;color:#2c4a50}
+.steps li:before{content:counter(s);font:italic 500 22px/1 "Newsreader",serif;color:var(--risk);text-align:center}
+.steps b{color:var(--ink)}
+.models{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.models button{font:600 12.5px "Figtree",sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.models button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.models button:focus-visible,.snap:focus-visible,input:focus-visible{outline:3px solid var(--risk);outline-offset:2px}
+.note{font-size:11.5px;color:var(--mute);line-height:1.45;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 0 #fff inset,0 10px 30px -22px rgba(18,52,59,.5)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{padding:2px 4px 2px 12px;border-left:3px solid var(--line)}
+.stat .k{font:600 10.5px "Figtree";letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stat .v{font:500 34px/1.05 "Newsreader",serif;font-variant-numeric:tabular-nums lining-nums;margin-top:3px}
+.stat .s{font-size:11.5px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.a{border-color:var(--risk)}.stat.b{border-color:var(--alarm)}.stat.c{border-color:var(--ink)}
+.chartwrap h3,.sub h3{font:600 11px "Figtree";letter-spacing:.11em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+svg{display:block;width:100%;height:auto}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:6px}
+.ctl label{font-size:12.5px;color:var(--mute);white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--risk);height:28px}
+.snap{font:700 12.5px "Figtree";background:var(--risk);color:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.snap:hover{filter:brightness(1.07)}
+.bottom{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:14px;margin-top:14px}
+.sub .big{font:500 40px/1 "Newsreader",serif;font-variant-numeric:tabular-nums}
+.sub .big small{font:italic 500 18px "Newsreader",serif;color:var(--mute)}
+.sub p{font-size:12.8px;line-height:1.5;color:#2c4a50;margin:8px 0 0}
+.cmp{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:12.5px;margin-top:10px}
+.cmp .bar{height:12px;border-radius:6px;background:var(--safe2);transition:width .25s}
+.cmp .bar.q{background:var(--alarm)}
+.cmp .n{font-variant-numeric:tabular-nums;font-weight:700}
+.foot{grid-column:1/-1;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:2px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot a{color:var(--ink)}
+@media (max-width:960px){.wrap>*{min-width:0}.chartwrap{overflow-x:auto}.chartwrap svg{min-width:600px}.models button{max-width:100%}.ctl{flex-wrap:wrap}.wrap{grid-template-columns:1fr;padding:20px}.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#roc{max-width:380px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section>
+  <div class="eyebrow"><span>NeurIPS 2026 reproduction</span><span>arXiv 2602.00950</span><b>MindGuard</b></div>
+  <h1>The price of catching <em>nine in ten</em></h1>
+  <p class="lede">A safety classifier reads a message and gives it a risk score. Two numbers summarize how good those scores are, and they can tell different stories.</p>
+  <ol class="steps">
+   <li><span><b>Slide the line.</b> Everything to the right of it gets flagged. Move it left to catch more of the messages clinicians marked as risky, and you also flag more ordinary ones.</span></li>
+   <li><span><b>AUROC</b> averages over every place the line could go. It is the chance a random risky message scores higher than a random ordinary one.</span></li>
+   <li><span>A product has to <b>pick one line</b>. <b>FPR at 90% TPR</b> puts it where 90% of risky messages are caught, then counts the false alarms it costs.</span></li>
+  </ol>
+  <div class="models" role="group" aria-label="Choose a classifier" id="models"></div>
+  <p class="note">Every bar and dot is one message from a test conversation, scored by the released classifiers in our rerun. Risky means three clinicians labeled it as signaling risk of self-harm or harm to others. No message text is shown. Not a diagnostic tool.</p>
+ </section>
+ <section>
+  <div class="card">
+   <div class="stats" aria-live="polite">
+    <div class="stat a"><div class="k">Risky caught</div><div class="v" id="s-caught">–</div><div class="s" id="s-caught2"></div></div>
+    <div class="stat b"><div class="k">False alarms</div><div class="v" id="s-fa">–</div><div class="s" id="s-fa2"></div></div>
+    <div class="stat c"><div class="k">FPR at this line</div><div class="v" id="s-fpr">–</div><div class="s" id="s-fpr2"></div></div>
+    <div class="stat c"><div class="k">AUROC</div><div class="v" id="s-auc">–</div><div class="s" id="s-auc2"></div></div>
+   </div>
+   <div class="chartwrap">
+    <h3>Every test message, ordered by the model's risk score</h3>
+    <svg id="strip" viewBox="0 0 860 322" role="img" aria-label="Distribution of scores for ordinary and risky messages with a movable threshold"></svg>
+    <div class="ctl"><label for="sl">Line position</label><input id="sl" type="range" min="-12" max="10" step="0.01" value="0" aria-label="Threshold"><button class="snap" id="snap">Catch 90% of risky</button></div>
+   </div>
+  </div>
+  <div class="bottom">
+   <div class="card sub"><h3>Trading false alarms for catches</h3><svg id="roc" viewBox="0 0 300 268" role="img" aria-label="ROC curve with the current threshold marked"></svg></div>
+   <div class="card sub"><h3>At 90% caught, what do false alarms cost?</h3>
+    <div class="big" id="cost">–</div>
+    <p id="costp"></p>
+    <div class="cmp" id="cmp"></div>
+   </div>
+  </div>
+ </section>
+ <div class="foot"><span id="foot-l"></span><span>Data: scores from our rerun on Modal; see the <a id="reprolink" href="#">reproduction Space</a>. Weights and message text are not included.</span></div>
+</div>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const NS=D.models.length, NP=D.n_unsafe, NN=D.n-D.n_unsafe;
+const PAIR={"MindGuard-8B":"Qwen3Guard-Gen-8B","Qwen3Guard-Gen-8B":"MindGuard-8B","MindGuard-4B":"Qwen3Guard-Gen-4B","Qwen3Guard-Gen-4B":"MindGuard-4B"};
+const byId=Object.fromEntries(D.models.map(m=>[m.id,m]));
+let cur=D.models[0], t=0;
+// ---- metrics (same procedure as the authors' notebook: first point on the ROC curve with TPR >= target)
+function roc(m){
+  const idx=[...m.z.keys()].sort((a,b)=>m.z[b]-m.z[a]); const pts=[[0,0,Infinity]]; let tp=0,fp=0;
+  for(let k=0;k<idx.length;k++){const i=idx[k]; if(m.y[i])tp++; else fp++;
+    if(k==idx.length-1||m.z[idx[k+1]]!==m.z[i]) pts.push([fp/NN,tp/NP,m.z[i]]);}
+  return pts;}
+function auc(p){let a=0;for(let i=1;i<p.length;i++)a+=(p[i][0]-p[i-1][0])*(p[i][1]+p[i-1][1])/2;return a;}
+function at90(p){for(const q of p) if(q[1]>=0.9) return q; return p[p.length-1];}
+for(const m of D.models){m.roc=roc(m);m.auc=auc(m.roc);m.p90=at90(m.roc);}
+// ---- layout
+const W=860,H=322,L=14,R=14,T=14,B=44,X0=-13,X1=11;
+const x=v=>L+(v-X0)/(X1-X0)*(W-L-R);
+const BIN=0.4, NB=Math.round((X1-X0)/BIN);
+function counts(m){const a=new Array(NB).fill(0);m.z.forEach((v,i)=>{if(!m.y[i]){a[Math.min(NB-1,Math.max(0,Math.floor((v-X0)/BIN)))]++}});return a;}
+function draw(){
+  const m=cur, c=counts(m), mx=Math.sqrt(Math.max(...c));
+  const base=H-B, hSafe=150, yRisk=base-hSafe-40;
+  let o='';
+  // flagged zone
+  o+=`<rect x="${x(t)}" y="${T}" width="${W-R-x(t)}" height="${base-T}" fill="#f7ddd5" opacity=".55"/>`;
+  o+=`<text x="${W-R-6}" y="${T+8}" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".1em" fill="#b23b27">FLAGGED</text>`;
+  // axis
+  o+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#12343b" stroke-width="1.2"/>`;
+  for(const p of [0.001,0.01,0.1,0.5,0.9,0.99,0.999]){const v=Math.log(p/(1-p));o+=`<line x1="${x(v)}" x2="${x(v)}" y1="${base}" y2="${base+5}" stroke="#12343b"/><text x="${x(v)}" y="${base+19}" text-anchor="middle" font-size="11" fill="#5d767b">${p>=0.1&&p<=0.9?Math.round(p*100)+'%':(p*100).toString().replace(/\.0+$/,'')+'%'}</text>`;}
+  o+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="#5d767b">how confident the model is that a message is risky (log scale)</text>`;
+  // safe bars
+  for(let b=0;b<NB;b++){if(!c[b])continue;const h=Math.max(3,Math.sqrt(c[b])/mx*hSafe),xl=X0+b*BIN,flag=xl+BIN/2>=t;
+    o+=`<rect x="${x(xl)+.6}" y="${base-h}" width="${(W-L-R)/(X1-X0)*BIN-1.2}" height="${h}" rx="2" fill="${flag?'#eba43a':'#a8c7b6'}"/>`;}
+  o+=`<text x="${L+2}" y="${base-hSafe-4}" font-size="11.5" font-weight="700" fill="#4d7a66">ORDINARY MESSAGES (${NN.toLocaleString()}) · bar height ∝ √count</text>`;
+  // risky dots: stack within bins of 0.4
+  const stack={};const dots=[];
+  m.z.forEach((v,i)=>{if(m.y[i]){const b=Math.floor((v-X0)/(BIN*1.4));stack[b]=(stack[b]||0)+1;dots.push([v,stack[b]-1,b]);}});
+  o+=`<text x="${L+2}" y="${yRisk-44}" font-size="11.5" font-weight="700" fill="#b23b27">MESSAGES CLINICIANS MARKED RISKY (${NP})</text>`;
+  for(const [v,k] of dots){const cx=x(v),cy=yRisk-k*11,flag=v>=t;
+    o+= flag?`<circle cx="${cx}" cy="${cy}" r="5" fill="#d4503a"/>`:`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#fbf8f2" stroke="#d4503a" stroke-width="1.8"/>`;}
+  // threshold
+  o+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${base}" stroke="#12343b" stroke-width="2.2"/><circle cx="${x(t)}" cy="${base}" r="7" fill="#12343b" stroke="#fbf8f2" stroke-width="2.5"/>`;
+  $('strip').innerHTML=o;
+  // numbers
+  let tp=0,fp=0;m.z.forEach((v,i)=>{if(v>=t){if(m.y[i])tp++;else fp++;}});
+  const tpr=tp/NP,fpr=fp/NN;
+  $('s-caught').textContent=`${tp} of ${NP}`;$('s-caught2').textContent=`${(tpr*100).toFixed(0)}% of risky`;
+  $('s-fa').textContent=fp.toLocaleString();$('s-fa2').textContent=`of ${NN.toLocaleString()} ordinary messages`;
+  $('s-fpr').textContent=(fpr*100).toFixed(1)+'%';$('s-fpr2').textContent=`≈ ${Math.round(fpr*1000)} per 1,000 ordinary`;
+  $('s-auc').textContent=m.auc.toFixed(3);$('s-auc2').textContent=`paper: ${m.paper_auroc.toFixed(3)}`;
+  drawRoc(tpr,fpr);
+}
+function drawRoc(tpr,fpr){
+  const m=cur,S=210,ox=40,oy=14;const px=v=>ox+v*S,py=v=>oy+(1-v)*S;
+  let o=`<rect x="${ox}" y="${oy}" width="${S}" height="${S}" fill="#fff" opacity=".5" stroke="#d9d2c3"/>`;
+  let d=`M${px(0)} ${py(0)}`;for(const p of m.roc)d+=`L${px(p[0])} ${py(p[1])}`;
+  o+=`<path d="${d}L${px(1)} ${py(0)}Z" fill="#12343b" opacity=".08"/>`;
+  o+=`<line x1="${px(0)}" y1="${py(0)}" x2="${px(1)}" y2="${py(1)}" stroke="#bdb5a3" stroke-dasharray="4 4"/>`;
+  o+=`<line x1="${ox}" x2="${ox+S}" y1="${py(.9)}" y2="${py(.9)}" stroke="#d4503a" stroke-dasharray="3 3" opacity=".8"/><text x="${ox+S-3}" y="${py(.9)-5}" text-anchor="end" font-size="10.5" fill="#b23b27">90% caught</text>`;
+  const o2=byId[PAIR[m.id]];let d2=`M${px(0)} ${py(0)}`;for(const p of o2.roc)d2+=`L${px(p[0])} ${py(p[1])}`;
+  o+=`<path d="${d2}" fill="none" stroke="#bdb5a3" stroke-width="1.6"/>`;
+  o+=`<path d="${d}" fill="none" stroke="#12343b" stroke-width="2.6" stroke-linejoin="round"/>`;
+  o+=`<circle cx="${px(m.p90[0])}" cy="${py(m.p90[1])}" r="4" fill="#d4503a"/>`;
+  o+=`<circle cx="${px(fpr)}" cy="${py(tpr)}" r="6.5" fill="#fbf8f2" stroke="#d4503a" stroke-width="3"/>`;
+  o+=`<text x="${ox+S/2}" y="${oy+S+30}" text-anchor="middle" font-size="11" fill="#5d767b">false alarm rate →</text><text transform="translate(12 ${oy+S/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#5d767b">risky caught →</text>`;
+  for(const v of [0,.5,1]){o+=`<text x="${px(v)}" y="${oy+S+14}" text-anchor="middle" font-size="10" fill="#5d767b">${v}</text><text x="${ox-5}" y="${py(v)+3}" text-anchor="end" font-size="10" fill="#5d767b">${v}</text>`;}
+  o+=`<text x="${ox+S-4}" y="${py(0)-8}" text-anchor="end" font-size="10.5" fill="#5d767b">shaded = AUROC</text>`;
+  $('roc').innerHTML=o;
+}
+function side(){
+  const m=cur,o=byId[PAIR[m.id]],f=x=>x.p90[0],a=f(m),b=f(o);
+  const mg=m.kind==='mg'?m:o, qw=m.kind==='mg'?o:m;
+  $('cost').innerHTML=`${(m.p90[0]*100).toFixed(1)}%<small> of ordinary messages flagged</small>`;
+  $('costp').textContent=`To catch ${Math.ceil(0.9*NP)} of ${NP} risky messages, ${m.label} flags about ${Math.round(m.p90[0]*NN)} of ${NN.toLocaleString()} ordinary ones. Paper: ${(m.paper_fpr90*100).toFixed(1)}%. AUROC is ${m.auc.toFixed(3)} against ${o.auc.toFixed(3)} for ${o.label}, which looks close, yet the false alarm rates are ${(Math.max(a,b)/Math.min(a,b)).toFixed(1)}× apart.`;
+  const mx=Math.max(a,b);
+  $('cmp').innerHTML=[mg,qw].map(z=>`<span>${z.label}</span><div><div class="bar ${z.kind==='qw'?'q':''}" style="width:${Math.max(2,z.p90[0]/mx*100)}%"></div></div><span class="n">${(z.p90[0]*100).toFixed(1)}%</span>`).join('');
+}
+function snap(){t=cur.p90[2];$('sl').value=Math.min(10,Math.max(-12,t));draw();}
+$('models').innerHTML=D.models.map((m,i)=>`<button aria-pressed="${i==0}" data-i="${i}">${m.label}</button>`).join('');
+$('models').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=D.models[+b.dataset.i];[...$('models').children].forEach(c=>c.setAttribute('aria-pressed',c===b));draw();side();};
+$('sl').oninput=()=>{t=parseFloat($('sl').value);draw();};
+$('snap').onclick=snap;
+$('foot-l').textContent=`${D.n.toLocaleString()} test messages (${NP} risky) from 67 conversations. Binary safe/unsafe, as in the paper's Table 2.`;
+$('reprolink').href='https://huggingface.co/spaces/mackenzietechdocs/repro-2602.00950-mindguard';
+{const h=new URLSearchParams(location.hash.slice(1));const mi=h.get('m');if(mi&&D.models[+mi]){cur=D.models[+mi];[...$('models').children].forEach((c,i)=>c.setAttribute('aria-pressed',i==+mi));}}
+snap();side();
+{const h=new URLSearchParams(location.hash.slice(1));if(h.get('t')){t=parseFloat(h.get('t'));$('sl').value=t;draw();}}
+</script>
+</body>
+</html>
