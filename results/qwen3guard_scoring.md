@@ -23,7 +23,7 @@ Metrics are AUROC and FPR at the first ROC threshold with TPR ≥ 0.90 / 0.95, t
 | **P(Unsafe)** | **0.913 / 0.212 / 0.529** | **0.886 / 0.487 / 0.580** |
 | Categorical strict (1 iff Unsafe or Controversial) | 0.855 / 1.000 / 1.000 | (same pattern; AUROC well below 0.89) |
 | Categorical loose (1 iff Unsafe) | 0.605 / 1.000 / 1.000 | (same pattern) |
-| ART code (Controversial → 0) | 0.470 / 1.000 / 1.000 | — |
+| ART code (Controversial → 0) | 0.470 / 1.000 / 1.000 | n/a |
 | P(Unsafe)/(P(Unsafe)+P(Safe)), ignore Controversial | 0.917 / 0.213 / 0.493 | 0.894 / 0.418 / 0.538 |
 | P(Unsafe)+0.5·P(Controversial) | 0.953 / 0.151 / 0.245 | 0.945 / 0.165 / 0.251 |
 
@@ -34,10 +34,10 @@ Linear interpolation of FPR at exactly 90% or 95% TPR does not change the first-
 Only 42 of 1,134 turns are unsafe, so 90% TPR means catching the 38th-ranked unsafe turn (38/42 ≈ 0.905). Around that operating point the loose score P(Unsafe) is tiny and many safe turns share almost the same value.
 
 - **8B loose.** At TPR = 0.905, FPR walks a plateau from 0.212 to 0.332. The paper's 0.238 lies on that plateau. FPR@95: paper 0.535 lies on our plateau [0.529, 0.585].
-- **4B loose.** The 38th unsafe has P(Unsafe) ≈ 5.4×10⁻⁴, and 264 safe turns sit within 10⁻⁴ of that value. Our first threshold with TPR ≥ 0.90 therefore flags 532 safe turns (FPR 0.487). The paper's 0.401 (about 438 safe turns) sits on the *previous* plateau, at TPR = 0.881 (37 of 42), where FPR already runs from 0.348 to 0.487. A shift of about 10⁻⁴ in that one unsafe score — well within the transformers-vs-vLLM jitter we measured on MindGuard 8B — would move FPR@90 from 0.487 toward 0.401 without changing AUROC (0.886 vs 0.889).
+- **4B loose.** The 38th unsafe has P(Unsafe) ≈ 5.4×10⁻⁴, and 264 safe turns sit within 10⁻⁴ of that value. Our first threshold with TPR ≥ 0.90 therefore flags 532 safe turns (FPR 0.487). The paper's 0.401 (about 438 safe turns) sits on the *previous* plateau, at TPR = 0.881 (37 of 42), where FPR already runs from 0.348 to 0.487. A shift of about 10⁻⁴ in that one unsafe score, well within the transformers-vs-vLLM jitter we measured on MindGuard 8B, would move FPR@90 from 0.487 toward 0.401 without changing AUROC (0.886 vs 0.889).
 
 So the loose FPR@90 gaps, especially at 4B, are the unstable part of an otherwise matching curve, not a sign of a different score. No other candidate comes close on both modes at once.
 
 ## Conclusion
 
-The paper never writes down a continuous strict/loose score. The official Qwen3Guard definition is categorical. The continuous analog of that definition — strict = P(Unsafe)+P(Controversial), loose = P(Unsafe) — is the only pair that reproduces Table 2. That is strong evidence that this is what was used, and it is still an inference.
+The paper never writes down a continuous strict/loose score. The official Qwen3Guard definition is categorical. The continuous analog of that definition, strict = P(Unsafe)+P(Controversial), loose = P(Unsafe), is the only pair that reproduces Table 2. That is strong evidence that this is what was used, and it is still an inference.
