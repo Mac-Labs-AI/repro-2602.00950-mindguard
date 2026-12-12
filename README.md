@@ -6,9 +6,9 @@ Paper: [arXiv:2602.00950](https://arxiv.org/abs/2602.00950)
 
 ## Links
 
-- Hugging Face Space (private): [mackenzietechdocs/repro-2602.00950-mindguard](https://huggingface.co/spaces/mackenzietechdocs/repro-2602.00950-mindguard)
-- Traces dataset (private): [mackenzietechdocs/repro-2602.00950-mindguard-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2602.00950-mindguard-traces)
-- Hub index (private): [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
+- Hugging Face Space: [mackenzietechdocs/repro-2602.00950-mindguard](https://huggingface.co/spaces/mackenzietechdocs/repro-2602.00950-mindguard)
+- Traces dataset: [mackenzietechdocs/repro-2602.00950-mindguard-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2602.00950-mindguard-traces)
+- Hub index: [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
 
 ## Verdict: reproduced (verified)
 
